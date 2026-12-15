@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BLOB-O-VISION™ — Reality, But Make It Fuzzy</title>
+<style>
+  :root { --hot:#ff2e88; --zap:#ffe600; --ink:#0b0b14; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; background:var(--ink); color:#fff; font-family:"Impact","Arial Black",sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; }
+  .banner { position:fixed; top:0; left:0; right:0; background:var(--zap); color:var(--ink); padding:8px 0; white-space:nowrap; overflow:hidden; font-size:18px; letter-spacing:1px; z-index:5; }
+  .banner span { display:inline-block; animation:scroll 22s linear infinite; padding-left:100%; }
+  @keyframes scroll { to { transform:translateX(-100%); } }
+  .hero { position:fixed; left:32px; top:60px; max-width:520px; z-index:4; pointer-events:none; }
+  h1 { font-size:clamp(40px,7vw,84px); line-height:.9; color:var(--hot); text-shadow:4px 4px 0 var(--zap), 8px 8px 0 #000; transform:rotate(-3deg); }
+  .sub { font-family:Georgia,serif; font-style:italic; font-size:20px; margin-top:18px; text-shadow:0 2px 8px #000; }
+  .starburst { position:fixed; right:40px; top:70px; width:170px; height:170px; background:var(--zap); color:var(--ink); clip-path:polygon(50% 0,61% 18%,82% 8%,80% 30%,100% 35%,86% 52%,100% 68%,79% 72%,82% 94%,61% 84%,50% 100%,39% 84%,18% 94%,21% 72%,0 68%,14% 52%,0 35%,20% 30%,18% 8%,39% 18%); display:grid; place-items:center; text-align:center; font-size:20px; line-height:1; animation:pulse 1s ease-in-out infinite; z-index:4; }
+  @keyframes pulse { 50% { transform:scale(1.12) rotate(8deg); } }
+  .reviews { position:fixed; left:32px; bottom:110px; z-index:4; font-family:Georgia,serif; font-size:17px; max-width:480px; }
+  .review { background:#000a; border-left:5px solid var(--hot); padding:10px 14px; margin-top:10px; transition:opacity .5s; }
+  .review b { color:var(--zap); font-family:Impact,sans-serif; letter-spacing:1px; }
+  .cta { position:fixed; right:40px; bottom:110px; z-index:6; background:var(--hot); color:#fff; border:5px solid var(--zap); font:inherit; font-size:26px; padding:16px 26px; cursor:pointer; box-shadow:6px 6px 0 #000; transform:rotate(2deg); }
+  .cta:hover { transform:rotate(-2deg) scale(1.05); }
+  .fine { position:fixed; bottom:0; left:0; right:0; padding:10px 32px 14px; font-family:Arial,sans-serif; font-size:10px; color:#aaa; background:#000c; z-index:5; line-height:1.4; }
+  .counter { position:fixed; right:40px; top:260px; z-index:4; text-align:right; font-size:16px; text-shadow:0 2px 6px #000; }
+  .counter big { display:block; font-size:38px; color:var(--zap); }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; font-size:32px; z-index:3; }
+  .toast { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%) scale(0); background:var(--zap); color:var(--ink); padding:24px 32px; font-size:28px; border:6px solid #000; z-index:9; transition:transform .25s cubic-bezier(.2,2,.4,1); text-align:center; max-width:80vw; }
+  .toast.show { transform:translate(-50%,-50%) scale(1); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="loading">ASSEMBLING 1,000,000 TINY FUZZY ELLIPSOIDS…</div>
+
+<div class="banner"><span>
+  ★ AS SEEN ON YOUR GPU ★ NO POLYGONS WERE HARMED IN THE MAKING OF THIS BUTTERFLY ★ NOW WITH WebGPU (AND WebGL2 FOR GRANDMA) ★ CALL NOW — OPERATORS ARE BLOBS ★ MESHES HATE THIS ONE WEIRD TRICK ★
+</span></div>
+
+<div class="hero">
+  <h1>BLOB-O-VISION™</h1>
+  <p class="sub">Tired of triangles? Sick of "topology"? Has your 3D artist stopped returning your calls?<br><br>
+  Introducing reality rebuilt from <u>millions of glowing jellybeans</u>. Drag to spin. Scroll to stare.</p>
+</div>
+
+<div class="starburst">ZERO<br>POLYGONS!<br><small style="font-size:13px">(we checked)</small></div>
+
+<div class="counter">GAUSSIANS ON YOUR SCREEN<big id="count">0</big>EACH ONE HAND-FUZZED</div>
+
+<div class="reviews" id="reviews"></div>
+
+<button class="cta" id="cta">BUY NOW: 3 EASY PAYMENTS OF $0*</button>
+
+<div class="fine">
+  *It's open source (Apache 2.0). You literally cannot pay for it. We tried. BLOB-O-VISION™ is not a real product; it is a demo of
+  <b>Gaussian-Splat-Lite</b> by William Liu (github.com/WilliamLiu-1997/Gaussian-Splat-Lite), a Three.js renderer for 3D Gaussian Splatting.
+  Butterfly splat from the Spark sample assets. Side effects may include: saying "it's basically a point cloud but nice" at dinner parties,
+  uncontrollable orbiting, and fan noise. Do not attempt to rig the butterfly. The butterfly cannot be rigged. Please stop trying to rig the butterfly.
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.187.0","three/addons/":"https://esm.sh/three@0.187.0/examples/jsm/","three/tsl":"https://esm.sh/three@0.187.0/tsl","three/webgpu":"https://esm.sh/three@0.187.0/webgpu","three/examples/jsm/":"https://esm.sh/three@0.187.0/examples/jsm/","gaussian-splat-lite":"https://esm.sh/gaussian-splat-lite@1.11.1?external=three"}}</script><script type="module">import * as THREE from "three";
+import { WebGPURenderer } from "three/webgpu";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GaussianSplatRenderer, SplatMesh } from "gaussian-splat-lite";
+
+const stage = document.getElementById("stage");
+const renderer = new WebGPURenderer({ antialias: false, forceWebGL: new URLSearchParams(location.search).has("gl") });
+await renderer.init();
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x0b0b14);
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 500);
+camera.position.set(0, 0.4, 2.6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 2.2;
+
+scene.add(new GaussianSplatRenderer({ renderer }));
+const splat = new SplatMesh({ url: "https://sparkjs.dev/assets/splats/butterfly.spz" });
+splat.quaternion.set(1, 0, 0, 0); // most captures arrive upside down, like all great talent
+scene.add(splat);
+await splat.initialized;
+document.getElementById("loading").remove();
+
+// frame the model
+const box = new THREE.Box3().setFromObject(splat);
+if (!box.isEmpty()) {
+  const c = box.getCenter(new THREE.Vector3());
+  const r = box.getSize(new THREE.Vector3()).length() * 0.5 || 1;
+  controls.target.copy(c);
+  camera.position.copy(c).add(new THREE.Vector3(r * 0.6, r * 0.3, r * 1.6));
+}
+
+// absurd gaussian counter
+const total = splat.numSplats ?? splat.splats?.numSplats ?? 1_000_000;
+const countEl = document.getElementById("count");
+let shown = 0;
+const tick = () => {
+  shown = Math.min(total, shown + Math.ceil(total / 90));
+  countEl.textContent = shown.toLocaleString();
+  if (shown < total) requestAnimationFrame(tick);
+  else countEl.textContent = total.toLocaleString() + "!!";
+};
+tick();
+
+// rotating fake reviews
+const reviews = [
+  ["★★★★★", "\"I tried to UV-unwrap it and it just looked at me.\" — Gary, 3D Artist (recovering)"],
+  ["★★★★★", "\"My GPU fan now sounds like a small helicopter. Worth it.\" — Priya, Gamer"],
+  ["★★★★☆", "\"Asked where the vertices were. Was told 'there are no vertices, only vibes.'\" — Dave, Engineer"],
+  ["★★★★★", "\"Loaded a whole city. Then my laptop achieved liftoff.\" — LOD-Streaming Enthusiast"],
+  ["★☆☆☆☆", "\"Tried to rig the butterfly. Cannot rig the butterfly.\" — Our Game Studio, honestly"],
+  ["★★★★★", "\"Works in WebGPU AND WebGL2. Even my nan's browser rendered it.\" — Nan's Grandson"],
+];
+const revEl = document.getElementById("reviews");
+let ri = 0;
+const showReviews = () => {
+  revEl.innerHTML = [0, 1].map(k => {
+    const [s, t] = reviews[(ri + k) % reviews.length];
+    return `<div class="review"><b>${s}</b> ${t}</div>`;
+  }).join("");
+  ri = (ri + 1) % reviews.length;
+};
+showReviews();
+setInterval(showReviews, 3500);
+
+// CTA nonsense
+const toast = document.getElementById("toast");
+const lines = [
+  "PAYMENT DECLINED: Product is free. Please stop.",
+  "BUT WAIT! Order now and get a SECOND butterfly!* (*It's the same butterfly. Spun around.)",
+  "Our operators are blobs. They cannot hold a phone.",
+  "Spinning faster as a gesture of goodwill.",
+  "npm install gaussian-splat-lite three — that's it. That's the checkout.",
+];
+let li = 0;
+document.getElementById("cta").onclick = () => {
+  toast.textContent = lines[li++ % lines.length];
+  toast.classList.add("show");
+  controls.autoRotateSpeed = Math.min(controls.autoRotateSpeed * 1.8, 40);
+  setTimeout(() => toast.classList.remove("show"), 2200);
+};
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
